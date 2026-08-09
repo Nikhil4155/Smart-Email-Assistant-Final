@@ -52,7 +52,7 @@ flowchart TD
     L -->|Web App| N[Reply shown in UI<br/>+ Copy to Clipboard]
 ```
 
-**In short:**
+**short note for the users:**
 1. The user provides an email (either pasted into the web app, or auto-scraped from an open Gmail thread by the extension).
 2. The client sends a `POST` request to the Spring Boot backend with the email content and selected tone.
 3. The backend builds a prompt and calls the **Gemini API**.
