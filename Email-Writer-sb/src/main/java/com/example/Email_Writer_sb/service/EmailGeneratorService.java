@@ -25,19 +25,24 @@ public class EmailGeneratorService {
     }
 
     public String generateEmailReply(EmailRequest emailRequest) {
-        // Build the prompt
         String prompt = buildPrompt(emailRequest);
+        return callGemini(prompt);
+    }
 
-        // Craft a request
+    public String groomText(EmailRequest emailRequest) {
+        String prompt = buildGroomPrompt(emailRequest);
+        return callGemini(prompt);
+    }
+
+    private String callGemini(String prompt) {
         Map<String, Object> requestBody = Map.of(
                 "contents", new Object[] {
-                       Map.of("parts", new Object[]{
-                               Map.of("text", prompt)
-                       })
+                        Map.of("parts", new Object[]{
+                                Map.of("text", prompt)
+                        })
                 }
         );
 
-        // Do request and get response
         String response = webClient.post()
                 .uri(geminiApiUrl + geminiApiKey)
                 .header("Content-Type","application/json")
@@ -46,7 +51,6 @@ public class EmailGeneratorService {
                 .bodyToMono(String.class)
                 .block();
 
-        // Extract Response and Return
         return extractResponseContent(response);
     }
 
@@ -68,11 +72,21 @@ public class EmailGeneratorService {
 
     private String buildPrompt(EmailRequest emailRequest) {
         StringBuilder prompt = new StringBuilder();
-        prompt.append("Generate a professional email reply for hte following email content. Please don't generate a subject line ");
+        prompt.append("Generate a professional email reply for the following email content. Please don't generate a subject line ");
         if (emailRequest.getTone() != null && !emailRequest.getTone().isEmpty()) {
             prompt.append("Use a ").append(emailRequest.getTone()).append(" tone.");
         }
         prompt.append("\nOriginal email: \n").append(emailRequest.getEmailContent());
+        return prompt.toString();
+    }
+
+    private String buildGroomPrompt(EmailRequest emailRequest) {
+        StringBuilder prompt = new StringBuilder();
+        prompt.append("Correct the grammar, spelling, and clarity of the following email draft. ")
+                .append("Keep the original meaning, tone, and intent exactly as written. ")
+                .append("Do not rewrite it into a different style, do not add greetings or sign-offs that weren't there, ")
+                .append("and don't add a subject line. Return only the corrected email text.");
+        prompt.append("\n\nDraft:\n").append(emailRequest.getEmailContent());
         return prompt.toString();
     }
 }

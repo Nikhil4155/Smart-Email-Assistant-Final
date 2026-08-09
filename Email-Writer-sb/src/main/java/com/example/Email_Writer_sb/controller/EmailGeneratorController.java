@@ -19,4 +19,10 @@ public class EmailGeneratorController {
         String response = emailGeneratorService.generateEmailReply(emailRequest);
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/groom")
+    public ResponseEntity<String> groomEmail(@RequestBody EmailRequest emailRequest) {
+        String response = emailGeneratorService.groomText(emailRequest);
+        return ResponseEntity.ok(response);
+    }
 }
